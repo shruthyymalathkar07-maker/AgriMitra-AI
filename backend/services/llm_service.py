@@ -84,7 +84,7 @@ def generate_llm_response(
                 "messages": messages,
                 "temperature": 0.5
             }
-            res = requests.post(url, json=payload, headers=headers, timeout=10)
+            res = requests.post(url, json=payload, headers=headers, timeout=6)
             if res.status_code == 200:
                 data = res.json()
                 bot_text = data["choices"][0]["message"]["content"]
@@ -96,7 +96,7 @@ def generate_llm_response(
 
     # 2. Try Direct Google Gemini API if GEMINI_API_KEY is configured
     if settings.GEMINI_API_KEY:
-        gemini_models = ["gemini-3.6-flash", "gemini-3.5-flash", "gemini-flash-latest"]
+        gemini_models = ["gemini-2.5-flash", "gemini-flash-latest"]
         for g_model in gemini_models:
             try:
                 url = f"https://generativelanguage.googleapis.com/v1beta/models/{g_model}:generateContent?key={settings.GEMINI_API_KEY}"
@@ -108,7 +108,7 @@ def generate_llm_response(
                         }
                     ]
                 }
-                res = requests.post(url, json=payload, timeout=20)
+                res = requests.post(url, json=payload, timeout=6)
                 if res.status_code == 200:
                     data = res.json()
                     bot_text = data["candidates"][0]["content"]["parts"][0]["text"]
