@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { useLanguage } from '../i18n/LanguageContext';
-import { Sun, CloudRain, Droplets, Wind, Compass, Sparkles } from 'lucide-react';
+import { Sun, CloudRain, Droplets, Wind, Sparkles, Volume2 } from 'lucide-react';
+import { speakText } from '../utils/voice';
 
 export default function WeatherCard({ weatherData }) {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const [activeTab, setActiveTab] = useState('today');
 
   if (!weatherData) return null;
@@ -15,29 +16,57 @@ export default function WeatherCard({ weatherData }) {
   const getLocalizedCondition = (cond) => {
     if (!cond) return '';
     const lower = cond.toLowerCase();
-    if (lower.includes('clear')) return t('clear_sky');
-    if (lower.includes('cloud')) return t('partly_cloudy');
+    if (lower === 'clear sky') return t('clear_sky');
+    if (lower === 'partly cloudy') return t('partly_cloudy');
     return cond;
+  };
+
+  const speakWeatherForTab = (tab) => {
+    let speech = '';
+    if (tab === 'today') {
+      const rainMsg = (today.rain_probability ?? 0) >= 35 ? t('weather_rain_yes') : t('weather_rain_no');
+      speech = `${t('today_tab')}: ${today.temperature}°C, ${getLocalizedCondition(today.condition)}. ${rainMsg} ${t('rain_prob')} ${today.rain_probability}%. ${weatherData.farming_insight || ''}`;
+    } else if (tab === 'yesterday') {
+      speech = `${t('yest')}: ${yesterday.temperature}°C, ${getLocalizedCondition(yesterday.condition)}. ${yesterday.comparison || ''}`;
+    } else if (tab === 'tomorrow') {
+      const rainMsg = (tomorrow.rain_probability ?? 0) >= 35 ? t('weather_rain_yes') : t('weather_rain_no');
+      speech = `${t('tmrw_tab')}: ${tomorrow.temperature}°C, ${getLocalizedCondition(tomorrow.condition)}. ${rainMsg} ${t('rain_prob')} ${tomorrow.rain_probability}%.`;
+    }
+    if (speech) speakText(speech, language);
+  };
+
+  const handleSelectTab = (tab) => {
+    setActiveTab(tab);
+    speakWeatherForTab(tab);
   };
 
   return (
     <div className="bg-white border-2 border-emerald-600/30 rounded-2xl p-3 sm:p-4 text-slate-800 relative overflow-hidden shadow-md h-full flex flex-col justify-between">
       
       {/* Weather Header */}
-      <div className="flex items-center gap-2 mb-2">
-        <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600 shadow-xs shrink-0">
-          <Sun className="w-4 h-4 animate-pulse" />
+      <div className="flex items-center justify-between gap-2 mb-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600 shadow-xs shrink-0">
+            <Sun className="w-4 h-4 animate-pulse" />
+          </div>
+          <div className="min-w-0">
+            <h3 className="font-extrabold text-slate-900 text-xs sm:text-sm leading-tight truncate">{t('weather_title')}</h3>
+            <p className="text-[10px] text-slate-500 font-medium truncate">{weatherData.location}</p>
+          </div>
         </div>
-        <div className="min-w-0">
-          <h3 className="font-extrabold text-slate-900 text-xs sm:text-sm leading-tight truncate">{t('weather_title')}</h3>
-          <p className="text-[10px] text-slate-500 font-medium truncate">{weatherData.location}</p>
-        </div>
+        <button
+          onClick={() => speakWeatherForTab(activeTab)}
+          title={t('listen')}
+          className="w-7 h-7 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700 hover:bg-emerald-100 shrink-0"
+        >
+          <Volume2 className="w-3.5 h-3.5" />
+        </button>
       </div>
 
       {/* Tabs: Yest | Today | Tmrw */}
       <div className="flex bg-slate-100/90 p-0.5 rounded-xl mb-2 text-[10px] font-extrabold border border-slate-200/60 gap-0.5">
         <button
-          onClick={() => setActiveTab('yesterday')}
+          onClick={() => handleSelectTab('yesterday')}
           className={`flex-1 py-1 px-1 rounded-lg transition-all text-center truncate ${
             activeTab === 'yesterday' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
           }`}
@@ -45,7 +74,7 @@ export default function WeatherCard({ weatherData }) {
           <span>{t('yest')}</span>
         </button>
         <button
-          onClick={() => setActiveTab('today')}
+          onClick={() => handleSelectTab('today')}
           className={`flex-1 py-1 px-1 rounded-lg transition-all text-center truncate ${
             activeTab === 'today' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
           }`}
@@ -53,7 +82,7 @@ export default function WeatherCard({ weatherData }) {
           <span>{t('today_tab')}</span>
         </button>
         <button
-          onClick={() => setActiveTab('tomorrow')}
+          onClick={() => handleSelectTab('tomorrow')}
           className={`flex-1 py-1 px-1 rounded-lg transition-all text-center truncate ${
             activeTab === 'tomorrow' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
           }`}

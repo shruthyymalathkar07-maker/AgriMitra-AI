@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useLanguage } from '../i18n/LanguageContext';
-import { Bot, Send, X, User, Sparkles, Loader2 } from 'lucide-react';
+import { Bot, Send, X, User, Loader2, Volume2, VolumeX, Mic, MicOff } from 'lucide-react';
 import { sendChatMessage } from '../services/api';
+import { speakText, stopSpeaking, startListening, isRecognitionSupported } from '../utils/voice';
 
 export default function ChatDrawer({ isOpen, onClose, initialContext }) {
   const { language, t } = useLanguage();
@@ -15,11 +16,12 @@ export default function ChatDrawer({ isOpen, onClose, initialContext }) {
     if (isOpen && messages.length === 0) {
       let welcomeText = t('ask_assistant_sub');
       if (initialContext && initialContext.condition) {
-        welcomeText = `I have loaded your scanned crop data: ${initialContext.condition} (${initialContext.confidence}% confidence). Ask me any question about prevention, treatment, or banana farming care!`;
+        welcomeText = `${initialContext.condition} (${initialContext.confidence}%). ${t('scan_loaded_intro')}`;
       }
       setMessages([
         { sender: 'bot', text: welcomeText }
       ]);
+      speakText(welcomeText, language);
     }
   }, [isOpen, initialContext, t, messages.length]);
 
@@ -48,10 +50,11 @@ export default function ChatDrawer({ isOpen, onClose, initialContext }) {
 
       const botMsg = { sender: 'bot', text: res.response };
       setMessages((prev) => [...prev, botMsg]);
+      speakText(res.response, language);
     } catch (err) {
       setMessages((prev) => [
         ...prev,
-        { sender: 'bot', text: 'Sorry, I had trouble processing that. Please try again.' }
+        { sender: 'bot', text: t('error_network') }
       ]);
     } finally {
       setIsLoading(false);
@@ -77,7 +80,7 @@ export default function ChatDrawer({ isOpen, onClose, initialContext }) {
             </div>
             <div>
               <h3 className="font-bold text-base leading-tight">{t('ask_assistant_title')}</h3>
-              <p className="text-xs text-agri-200 font-medium">AgriMitra Multilingual LLM Assistant</p>
+              <p className="text-xs text-agri-200 font-medium">{t('assistant_subtitle')}</p>
             </div>
           </div>
           
@@ -92,8 +95,7 @@ export default function ChatDrawer({ isOpen, onClose, initialContext }) {
         {/* Active Context Banner */}
         {initialContext && initialContext.condition && (
           <div className="bg-emerald-50 px-4 py-2 border-b border-emerald-100 flex items-center justify-between text-xs text-emerald-900">
-            <span className="font-semibold truncate">Context: {initialContext.condition} ({initialContext.confidence}%)</span>
-            <span className="bg-emerald-200/60 font-bold px-2 py-0.5 rounded text-[10px]">{initialContext.severity || 'Mild'}</span>
+            <span className="font-semibold truncate">{t('active_context')}: {initialContext.condition} ({initialContext.confidence}%)</span>
           </div>
         )}
 
@@ -135,7 +137,7 @@ export default function ChatDrawer({ isOpen, onClose, initialContext }) {
               </div>
               <div className="bg-white p-3.5 rounded-2xl border border-slate-200/80 rounded-tl-none shadow-sm flex items-center gap-2 text-xs text-slate-500 font-medium">
                 <Loader2 className="w-4 h-4 text-agri-600 animate-spin" />
-                <span>Thinking in {language.toUpperCase()}...</span>
+                <span>{t('generating_response')}</span>
               </div>
             </div>
           )}

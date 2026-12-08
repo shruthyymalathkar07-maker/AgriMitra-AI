@@ -34,7 +34,7 @@ def generate_llm_response(
 ) -> str:
     """Generate conversational farming assistance response via OpenRouter, Gemini, or grounded RAG."""
     lang_name = LANGUAGE_NAMES.get(language, "English")
-    rag_context = search_knowledge_base(user_message, detected_condition)
+    rag_context = search_knowledge_base(user_message, detected_condition, language=language)
 
     # System Prompt Construction
     system_prompt = (

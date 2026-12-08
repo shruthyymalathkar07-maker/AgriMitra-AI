@@ -1,4 +1,10 @@
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://192.168.29.212:8080';
+const API_BASE_URL =
+  import.meta.env.VITE_API_URL ||
+  (typeof window !== 'undefined' &&
+  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') &&
+  window.location.port === '8080'
+    ? window.location.origin
+    : 'http://192.168.29.212:8080');
 
 export async function fetchWeather(lat = 13.0827, lon = 80.2707, locationName = 'Chennai, Tamil Nadu', language = 'en') {
   try {

@@ -1,15 +1,71 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useLanguage } from '../i18n/LanguageContext';
-import { ArrowLeft, AlertTriangle, ShieldCheck, HelpCircle, Activity, Stethoscope, MessageSquare, RefreshCw, ChevronDown, ChevronUp } from 'lucide-react';
+import { ArrowLeft, AlertTriangle, ShieldCheck, HelpCircle, Activity, Stethoscope, MessageSquare, RefreshCw, ChevronDown, ChevronUp, Volume2, VolumeX } from 'lucide-react';
+import { speakText, stopSpeaking } from '../utils/voice';
 
 export default function DiseaseResultScreen({ resultData, imagePreview, onBack, onOpenChatWithContext }) {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const [openSection, setOpenSection] = useState('what_is_this');
+  const [isSpeaking, setIsSpeaking] = useState(false);
+
+  const isLowConfidence = !resultData || resultData.status === 'low_confidence' || resultData.confidence < 70;
+  const details = resultData?.details || {};
+
+  const getLocalizedSeverity = (sev) => {
+    if (!sev) return t('severity_mild');
+    const s = sev.toLowerCase();
+    if (s === 'none') return t('severity_none');
+    if (s === 'moderate') return t('severity_moderate');
+    if (s === 'severe') return t('severity_severe');
+    return t('severity_mild');
+  };
+
+  const buildSpokenSummary = () => {
+    if (!resultData) return '';
+    if (isLowConfidence) {
+      return resultData.message || t('low_confidence_msg');
+    }
+    const parts = [
+      `${resultData.condition}.`,
+      details.what_is_this ? `${t('what_is_this')} ${details.what_is_this}` : '',
+      details.how_did_it_happen ? `${t('how_did_it_happen')} ${details.how_did_it_happen}` : '',
+      details.precaution ? `${t('precaution')} ${details.precaution}` : '',
+      details.what_can_i_do ? `${t('what_can_i_do')} ${details.what_can_i_do}` : '',
+    ];
+    return parts.filter(Boolean).join(' ');
+  };
+
+  const handleToggleSpeak = () => {
+    if (isSpeaking) {
+      stopSpeaking();
+      setIsSpeaking(false);
+    } else {
+      const text = buildSpokenSummary();
+      speakText(
+        text,
+        language,
+        () => setIsSpeaking(true),
+        () => setIsSpeaking(false)
+      );
+    }
+  };
+
+  useEffect(() => {
+    if (resultData) {
+      const text = buildSpokenSummary();
+      speakText(
+        text,
+        language,
+        () => setIsSpeaking(true),
+        () => setIsSpeaking(false)
+      );
+    }
+    return () => {
+      stopSpeaking();
+    };
+  }, [resultData, language]);
 
   if (!resultData) return null;
-
-  const isLowConfidence = resultData.status === 'low_confidence' || resultData.confidence < 70;
-  const details = resultData.details || {};
 
   const toggleSection = (sectionKey) => {
     setOpenSection(openSection === sectionKey ? null : sectionKey);
@@ -21,13 +77,26 @@ export default function DiseaseResultScreen({ resultData, imagePreview, onBack, 
       {/* Header Bar */}
       <div className="bg-white border-b border-slate-200 px-6 py-4 sticky top-0 z-30 flex items-center justify-between shadow-sm">
         <button
-          onClick={onBack}
+          onClick={() => {
+            stopSpeaking();
+            onBack();
+          }}
           className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 transition-colors"
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
         <h2 className="font-extrabold text-slate-900 text-lg">{t('disease_result_title')}</h2>
-        <div className="w-9"></div>
+        <button
+          onClick={handleToggleSpeak}
+          className={`h-9 px-3 rounded-full flex items-center justify-center gap-1.5 text-xs font-bold transition-colors ${
+            isSpeaking
+              ? 'bg-amber-100 text-amber-800 border border-amber-300'
+              : 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+          }`}
+        >
+          {isSpeaking ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+          <span>{isSpeaking ? t('stop_audio') : t('listen')}</span>
+        </button>
       </div>
 
       <div className="max-w-md mx-auto px-6 pt-6 space-y-6">
@@ -70,7 +139,7 @@ export default function DiseaseResultScreen({ resultData, imagePreview, onBack, 
                 <div>
                   <div className="text-xs font-bold uppercase tracking-wider text-agri-700">{t('detected_condition')}</div>
                   <h1 className="text-2xl font-black text-slate-900 mt-1 leading-tight">{resultData.condition}</h1>
-                  {resultData.scientific_name && (
+                  {language === 'en' && resultData.scientific_name && (
                     <div className="text-xs italic text-slate-500 font-medium mt-0.5">{resultData.scientific_name}</div>
                   )}
                 </div>
@@ -92,7 +161,7 @@ export default function DiseaseResultScreen({ resultData, imagePreview, onBack, 
                     ? 'bg-amber-100 text-amber-800'
                     : 'bg-emerald-100 text-emerald-800'
                 }`}>
-                  {resultData.severity || 'Mild'}
+                  {getLocalizedSeverity(resultData.severity)}
                 </span>
               </div>
             </div>

@@ -87,6 +87,64 @@ WMO_WEATHER_CODES = {
     99: "Severe Thunderstorm",
 }
 
+CONDITION_TRANSLATIONS = {
+    "Clear Sky": {"en": "Clear Sky", "hi": "साफ आसमान", "ta": "தெளிவான வானம்", "te": "నిర్మలమైన ఆకాశం", "ml": "തെളിഞ്ഞ ആകാശം", "kn": "ಶುಭ್ರ ಆಕಾಶ", "mr": "स्वच्छ आकाश"},
+    "Mainly Clear": {"en": "Mainly Clear", "hi": "मुख्यतः साफ", "ta": "பெரும்பாலும் தெளிவு", "te": "ప్రధానంగా నిర్మలం", "ml": "പ്രധാനമായും തെളിഞ്ഞത്", "kn": "ಬಹುತೇಕ ಶುಭ್ರ", "mr": "मुख्यतः स्वच्छ"},
+    "Partly Cloudy": {"en": "Partly Cloudy", "hi": "आंशिक बादल", "ta": "பகுதி மேகமூட்டம்", "te": "పాక్షికంగా మేఘావృతం", "ml": "ഭാഗികമായി മേഘാവൃതം", "kn": "ಭಾಗಶಃ ಮೋಡ", "mr": "अंशतः ढगाळ"},
+    "Overcast": {"en": "Overcast", "hi": "घने बादल", "ta": "முழு மேகமூட்டம்", "te": "దట్టమైన మేఘాలు", "ml": "കനത്ത മേഘാവൃതം", "kn": "ದಟ್ಟ ಮೋಡ", "mr": "दाट ढगाळ"},
+    "Foggy": {"en": "Foggy", "hi": "कोहरा", "ta": "பனிமூட்டம்", "te": "పొగమంచు", "ml": "മൂടൽമഞ്ഞ്", "kn": "ಮಂಜು", "mr": "धुके"},
+    "Light Drizzle": {"en": "Light Drizzle", "hi": "हल्की बूंदाबांदी", "ta": "லேசான தூறல்", "te": "తేలికపాటి చినుకులు", "ml": "ചെറിയ ചാറ്റൽമഴ", "kn": "ತುಂತುರು ಮಳೆ", "mr": "हलकी रिमझिम"},
+    "Drizzle": {"en": "Drizzle", "hi": "बूंदाबांदी", "ta": "தூறல் மழை", "te": "చినుకులు", "ml": "ചാറ്റൽമഴ", "kn": "ಜಿಟಿಜಿಟಿ ಮಳೆ", "mr": "रिमझिम पाऊस"},
+    "Dense Drizzle": {"en": "Dense Drizzle", "hi": "घनी बूंदाबांदी", "ta": "அடர் தூறல்", "te": "దట్టమైన చినుకులు", "ml": "കനത്ത ചാറ്റൽമഴ", "kn": "ಜೋರು ತುಂತುರು ಮಳೆ", "mr": "दाट रिमझिम"},
+    "Light Rain": {"en": "Light Rain", "hi": "हल्की बारिश", "ta": "லேசான மழை", "te": "తేలికపాటి వర్షం", "ml": "ചെറിയ മഴ", "kn": "ಸಣ್ಣ ಮಳೆ", "mr": "हलका पाऊस"},
+    "Moderate Rain": {"en": "Moderate Rain", "hi": "मध्यम बारिश", "ta": "மிதமான மழை", "te": "మోస్తరు వర్షం", "ml": "ഇടത്തരം മഴ", "kn": "ಮಧ್ಯಮ ಮಳೆ", "mr": "मध्यम पाऊस"},
+    "Heavy Rain": {"en": "Heavy Rain", "hi": "तेज बारिश", "ta": "கனமழை", "te": "భారీ వర్షం", "ml": "കനത്ത മഴ", "kn": "ಭಾರಿ ಮಳೆ", "mr": "मुसळधार पाऊस"},
+    "Rain Showers": {"en": "Rain Showers", "hi": "बारिश की बौछारें", "ta": "மழைத் தூறல்", "te": "వర్షపు జల్లులు", "ml": "മഴച്ചാറ്റൽ", "kn": "ಮಳೆ ಹನಿಗಳು", "mr": "पावसाच्या सरी"},
+    "Moderate Rain Showers": {"en": "Moderate Rain Showers", "hi": "मध्यम बौछारें", "ta": "மிதமான மழைச் சாரல்", "te": "మోస్తరు జల్లులు", "ml": "ഇടത്തരം മഴ", "kn": "ಮಧ್ಯಮ ಮಳೆ", "mr": "मध्यम सरी"},
+    "Heavy Rain Showers": {"en": "Heavy Rain Showers", "hi": "तेज बौछारें", "ta": "பலத்த மழைச் சாரல்", "te": "భారీ జల్లులు", "ml": "ശക്തമായ മഴ", "kn": "ಭಾರಿ ಮಳೆ", "mr": "जोरदार सरी"},
+    "Thunderstorm": {"en": "Thunderstorm", "hi": "आंधी-तूफान", "ta": "இடியுடன் கூடிய மழை", "te": "ఉరుములతో కూడిన వర్షం", "ml": "ഇടിമിന്നലോട് കൂടിയ മഴ", "kn": "ಗುಡುಗು ಸಹಿತ ಮಳೆ", "mr": "वादळी पाऊस"},
+    "Thunderstorm with Hail": {"en": "Thunderstorm with Hail", "hi": "ओलावृष्टि के साथ तूफान", "ta": "ஆலங்கட்டி மழை", "te": "వడగళ్ల వాన", "ml": "ആലിപ്പഴത്തോടുകൂടിയ മഴ", "kn": "ಆಲಿಕಲ್ಲು ಮಳೆ", "mr": "गारपिटीसह पाऊस"},
+    "Severe Thunderstorm": {"en": "Severe Thunderstorm", "hi": "भीषण आंधी-तूफान", "ta": "கடுமையான இடி மழை", "te": "తీవ్రమైన తుఫాను", "ml": "അതിശക്തമായ ഇടിമിന്നൽ", "kn": "ತೀವ್ರ ಗುಡುಗು ಮಳೆ", "mr": "भीषण वादळी पाऊस"},
+    "Rain Likely": {"en": "Rain Likely", "hi": "बारिश की संभावना", "ta": "மழைக்கு வாய்ப்பு", "te": "వర్షం పడే అవకాశం", "ml": "മഴയ്ക്ക് സാധ്യത", "kn": "ಮಳೆಯ ಸಾಧ್ಯತೆ", "mr": "पावसाची शक्यता"},
+}
+
+def localize_condition(cond: str, language: str) -> str:
+    lang_code = language if language in ["en", "hi", "ta", "te", "ml", "kn", "mr"] else "en"
+    return CONDITION_TRANSLATIONS.get(cond, {}).get(lang_code, cond)
+
+def localize_comparison(temp_diff: float, language: str) -> str:
+    lang_code = language if language in ["en", "hi", "ta", "te", "ml", "kn", "mr"] else "en"
+    d = abs(round(temp_diff, 1))
+    if temp_diff > 0:
+        return {
+            "en": f"{d}°C warmer than yesterday",
+            "hi": f"कल से {d}°C अधिक गर्म",
+            "ta": f"நேற்றை விட {d}°C அதிக வெப்பம்",
+            "te": f"నిన్నటి కంటే {d}°C ఎక్కువ వేడి",
+            "ml": f"ഇന്നലത്തേക്കാൾ {d}°C ചൂട് കൂടുതൽ",
+            "kn": f"ನಿನ್ನೆಗಿಂತ {d}°C ಹೆಚ್ಚು ಬಿಸಿ",
+            "mr": f"कालपेक्षा {d}°C जास्त उष्ण",
+        }[lang_code]
+    elif temp_diff < 0:
+        return {
+            "en": f"{d}°C cooler than yesterday",
+            "hi": f"कल से {d}°C अधिक ठंडा",
+            "ta": f"நேற்றை விட {d}°C குறைந்த வெப்பம்",
+            "te": f"నిన్నటి కంటే {d}°C తక్కువ వేడి",
+            "ml": f"ഇന്നലത്തേക്കാൾ {d}°C തണുപ്പ് കൂടുതൽ",
+            "kn": f"ನಿನ್ನೆಗಿಂತ {d}°C ತಂಪು",
+            "mr": f"कालपेक्षा {d}°C थंड",
+        }[lang_code]
+    return {
+        "en": "Same temperature as yesterday",
+        "hi": "कल जैसा ही तापमान",
+        "ta": "நேற்றைய வெப்பநிலையே உள்ளது",
+        "te": "నిన్నటి లాగే ఉష్ణోగ్రత ఉంది",
+        "ml": "ഇന്നലത്തേതിന് സമാനമായ താപനില",
+        "kn": "ನಿನ್ನೆಯಷ್ಟೇ ತಾಪಮಾನ",
+        "mr": "कालसारखेच तापमान",
+    }[lang_code]
+
 def decode_wmo_weather(code: Any) -> str:
     try:
         c = int(code)
@@ -161,17 +219,12 @@ def fetch_weather_data(lat: float = 13.0827, lon: float = 80.2707, location_name
             wind = float(current.get("wind_speed_10m") if current.get("wind_speed_10m") is not None else 14.0)
             uv_today = round(float(uv_indices[1]), 1) if len(uv_indices) > 1 and uv_indices[1] is not None else 6.0
 
-            yesterday_cond = decode_wmo_weather(weather_codes[0] if len(weather_codes) > 0 else 1)
-            today_cond = decode_wmo_weather(current.get("weather_code", weather_codes[1] if len(weather_codes) > 1 else 2))
-            tomorrow_cond = decode_wmo_weather(weather_codes[2] if len(weather_codes) > 2 else 2)
+            yesterday_cond = localize_condition(decode_wmo_weather(weather_codes[0] if len(weather_codes) > 0 else 1), language)
+            today_cond = localize_condition(decode_wmo_weather(current.get("weather_code", weather_codes[1] if len(weather_codes) > 1 else 2)), language)
+            tomorrow_cond = localize_condition(decode_wmo_weather(weather_codes[2] if len(weather_codes) > 2 else 2), language)
 
             temp_diff = round(today_temp - yesterday_temp, 1)
-            if temp_diff > 0:
-                comparison = f"{temp_diff}°C warmer than yesterday"
-            elif temp_diff < 0:
-                comparison = f"{abs(temp_diff)}°C cooler than yesterday"
-            else:
-                comparison = "Same temperature as yesterday"
+            comparison = localize_comparison(temp_diff, language)
 
             insight = generate_agricultural_insight(today_temp, rain_tomorrow, humidity, wind, language)
 
@@ -211,7 +264,7 @@ def fetch_weather_data(lat: float = 13.0827, lon: float = 80.2707, location_name
         "longitude": lon,
         "today": {
             "temperature": 32.0,
-            "condition": "Partly Cloudy",
+            "condition": localize_condition("Partly Cloudy", language),
             "rain_probability": 35,
             "humidity": 75,
             "wind_speed_kmh": 14.0,
@@ -219,13 +272,13 @@ def fetch_weather_data(lat: float = 13.0827, lon: float = 80.2707, location_name
         },
         "yesterday": {
             "temperature": 31.0,
-            "condition": "Clear Sky",
-            "comparison": "1°C warmer than yesterday"
+            "condition": localize_condition("Clear Sky", language),
+            "comparison": localize_comparison(1.0, language)
         },
         "tomorrow": {
             "temperature": 30.5,
             "rain_probability": 65,
-            "condition": "Rain Likely"
+            "condition": localize_condition("Rain Likely", language)
         },
         "farming_insight": insight,
         "status": "fallback"
