@@ -2,14 +2,37 @@ import React, { useState, useEffect } from 'react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { ArrowLeft, AlertTriangle, ShieldCheck, HelpCircle, Activity, Stethoscope, MessageSquare, RefreshCw, ChevronDown, ChevronUp, Volume2, VolumeX } from 'lucide-react';
 import { speakText, stopSpeaking } from '../utils/voice';
+import { localizePrediction } from '../services/api';
 
 export default function DiseaseResultScreen({ resultData, imagePreview, onBack, onOpenChatWithContext }) {
   const { language, t } = useLanguage();
   const [openSection, setOpenSection] = useState('what_is_this');
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [displayData, setDisplayData] = useState(resultData);
 
-  const isLowConfidence = !resultData || resultData.status === 'low_confidence' || resultData.confidence < 70;
-  const details = resultData?.details || {};
+  useEffect(() => {
+    let active = true;
+    setDisplayData(resultData);
+    if (resultData && resultData.condition_key && resultData.language !== language) {
+      localizePrediction(
+        resultData.condition_key,
+        resultData.confidence,
+        resultData.severity,
+        language
+      ).then((localized) => {
+        if (active && localized && localized.condition) {
+          setDisplayData(localized);
+        }
+      });
+    }
+    return () => {
+      active = false;
+    };
+  }, [resultData, language]);
+
+  const activeData = displayData || resultData;
+  const isLowConfidence = !activeData || activeData.status === 'low_confidence' || activeData.confidence < 70;
+  const details = activeData?.details || {};
 
   const getLocalizedSeverity = (sev) => {
     if (!sev) return t('severity_mild');
@@ -21,12 +44,12 @@ export default function DiseaseResultScreen({ resultData, imagePreview, onBack, 
   };
 
   const buildSpokenSummary = () => {
-    if (!resultData) return '';
+    if (!activeData) return '';
     if (isLowConfidence) {
-      return resultData.message || t('low_confidence_msg');
+      return activeData.message || t('low_confidence_msg');
     }
     const parts = [
-      `${resultData.condition}.`,
+      `${activeData.condition}.`,
       details.what_is_this ? `${t('what_is_this')} ${details.what_is_this}` : '',
       details.how_did_it_happen ? `${t('how_did_it_happen')} ${details.how_did_it_happen}` : '',
       details.precaution ? `${t('precaution')} ${details.precaution}` : '',
@@ -51,7 +74,7 @@ export default function DiseaseResultScreen({ resultData, imagePreview, onBack, 
   };
 
   useEffect(() => {
-    if (resultData) {
+    if (activeData && (!activeData.condition_key || !activeData.language || activeData.language === language)) {
       const text = buildSpokenSummary();
       speakText(
         text,
@@ -63,9 +86,9 @@ export default function DiseaseResultScreen({ resultData, imagePreview, onBack, 
     return () => {
       stopSpeaking();
     };
-  }, [resultData, language]);
+  }, [activeData, language]);
 
-  if (!resultData) return null;
+  if (!activeData) return null;
 
   const toggleSection = (sectionKey) => {
     setOpenSection(openSection === sectionKey ? null : sectionKey);
@@ -121,7 +144,7 @@ export default function DiseaseResultScreen({ resultData, imagePreview, onBack, 
             </div>
             <h3 className="font-bold text-amber-900 text-lg mb-1">{t('low_confidence_title')}</h3>
             <p className="text-sm text-amber-800 leading-relaxed mb-5">
-              {resultData.message || t('low_confidence_msg')}
+              {activeData.message || t('low_confidence_msg')}
             </p>
             <button
               onClick={onBack}
@@ -138,15 +161,15 @@ export default function DiseaseResultScreen({ resultData, imagePreview, onBack, 
               <div className="flex items-start justify-between">
                 <div>
                   <div className="text-xs font-bold uppercase tracking-wider text-agri-700">{t('detected_condition')}</div>
-                  <h1 className="text-2xl font-black text-slate-900 mt-1 leading-tight">{resultData.condition}</h1>
-                  {language === 'en' && resultData.scientific_name && (
-                    <div className="text-xs italic text-slate-500 font-medium mt-0.5">{resultData.scientific_name}</div>
+                  <h1 className="text-2xl font-black text-slate-900 mt-1 leading-tight">{activeData.condition}</h1>
+                  {language === 'en' && activeData.scientific_name && (
+                    <div className="text-xs italic text-slate-500 font-medium mt-0.5">{activeData.scientific_name}</div>
                   )}
                 </div>
 
                 <div className="text-right">
                   <div className="bg-agri-100 text-agri-800 font-extrabold text-sm px-3 py-1.5 rounded-xl border border-agri-200">
-                    {resultData.confidence}%
+                    {activeData.confidence}%
                   </div>
                   <div className="text-[10px] text-slate-400 font-semibold mt-1">{t('confidence')}</div>
                 </div>
@@ -155,13 +178,13 @@ export default function DiseaseResultScreen({ resultData, imagePreview, onBack, 
               <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
                 <span className="text-slate-500 font-medium">{t('severity')}:</span>
                 <span className={`font-bold px-3 py-1 rounded-full ${
-                  resultData.severity === 'Severe'
+                  activeData.severity === 'Severe'
                     ? 'bg-red-100 text-red-700'
-                    : resultData.severity === 'Moderate'
+                    : activeData.severity === 'Moderate'
                     ? 'bg-amber-100 text-amber-800'
                     : 'bg-emerald-100 text-emerald-800'
                 }`}>
-                  {getLocalizedSeverity(resultData.severity)}
+                  {getLocalizedSeverity(activeData.severity)}
                 </span>
               </div>
             </div>
@@ -279,7 +302,7 @@ export default function DiseaseResultScreen({ resultData, imagePreview, onBack, 
 
             {/* Launch Chatbot Button with Preloaded Context */}
             <button
-              onClick={() => onOpenChatWithContext(resultData)}
+              onClick={() => onOpenChatWithContext(activeData)}
               className="w-full py-4 px-6 bg-agri-600 hover:bg-agri-700 text-white font-bold text-base rounded-2xl shadow-lg shadow-agri-600/30 flex items-center justify-center gap-2 transition-all"
             >
               <MessageSquare className="w-5 h-5" />

@@ -145,23 +145,9 @@ def get_knowledge_base():
             _KNOWLEDGE_BASE = {"diseases": {}}
     return _KNOWLEDGE_BASE
 
-def process_image_prediction(image_bytes: bytes, language: str = "en") -> dict:
-    """Runs ML inference and attaches localized disease advice."""
-    raw_pred = ml_predict.predict_banana_disease(image_bytes)
+def build_localized_prediction(cond_key: str, confidence: float, severity: str, language: str = "en") -> dict:
+    """Build full localized disease response for a given condition_key."""
     lang_code = language if language in ["en", "hi", "ta", "te", "ml", "kn", "mr"] else "en"
-
-    if raw_pred.get("status") == "low_confidence":
-        low_title, low_msg = LOCALIZED_LOW_CONFIDENCE[lang_code]
-        return {
-            "crop": raw_pred["crop"],
-            "condition": low_title,
-            "confidence": raw_pred["confidence"],
-            "severity": raw_pred["severity"],
-            "status": "low_confidence",
-            "message": low_msg
-        }
-
-    cond_key = raw_pred["condition_key"]
     kb = get_knowledge_base()
     disease_info = kb.get("diseases", {}).get(cond_key, {})
 
@@ -169,7 +155,7 @@ def process_image_prediction(image_bytes: bytes, language: str = "en") -> dict:
         lang_code,
         disease_info.get("name", cond_key.replace("banana_", "").replace("_", " ").title())
     )
-    
+
     def get_lang_text(field):
         field_dict = disease_info.get(field, {})
         if isinstance(field_dict, dict):
@@ -187,11 +173,12 @@ def process_image_prediction(image_bytes: bytes, language: str = "en") -> dict:
 
     return {
         "crop": "Banana",
+        "language": lang_code,
         "condition_key": cond_key,
         "condition": disease_name,
         "scientific_name": scientific_name,
-        "confidence": raw_pred["confidence"],
-        "severity": raw_pred["severity"],
+        "confidence": confidence,
+        "severity": severity,
         "status": "high_confidence",
         "details": {
             "what_is_this": what_is_this,
@@ -202,3 +189,27 @@ def process_image_prediction(image_bytes: bytes, language: str = "en") -> dict:
             "what_can_i_do": management
         }
     }
+
+def process_image_prediction(image_bytes: bytes, language: str = "en") -> dict:
+    """Runs ML inference and attaches localized disease advice."""
+    raw_pred = ml_predict.predict_banana_disease(image_bytes)
+    lang_code = language if language in ["en", "hi", "ta", "te", "ml", "kn", "mr"] else "en"
+
+    if raw_pred.get("status") == "low_confidence":
+        low_title, low_msg = LOCALIZED_LOW_CONFIDENCE[lang_code]
+        return {
+            "crop": raw_pred["crop"],
+            "language": lang_code,
+            "condition": low_title,
+            "confidence": raw_pred["confidence"],
+            "severity": raw_pred["severity"],
+            "status": "low_confidence",
+            "message": low_msg
+        }
+
+    return build_localized_prediction(
+        cond_key=raw_pred["condition_key"],
+        confidence=raw_pred["confidence"],
+        severity=raw_pred["severity"],
+        language=lang_code
+    )

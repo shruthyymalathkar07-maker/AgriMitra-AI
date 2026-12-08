@@ -1,11 +1,26 @@
-from fastapi import APIRouter, UploadFile, File, Form, HTTPException, Depends
+from fastapi import APIRouter, UploadFile, File, Form, HTTPException, Depends, Query
 from sqlalchemy.orm import Session
 from database.db import get_db
 from database.models import DetectionHistory
-from services.prediction_service import process_image_prediction
+from services.prediction_service import process_image_prediction, build_localized_prediction
 import base64
 
 router = APIRouter(prefix="/predict", tags=["Prediction"])
+
+@router.get("/localize")
+async def localize_prediction(
+    condition_key: str = Query(...),
+    confidence: float = Query(90.0),
+    severity: str = Query("Mild"),
+    language: str = Query("en")
+):
+    """Re-localize an existing scan result into the target language."""
+    return build_localized_prediction(
+        cond_key=condition_key,
+        confidence=confidence,
+        severity=severity,
+        language=language
+    )
 
 @router.post("")
 async def predict_crop_disease(

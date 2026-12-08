@@ -62,6 +62,18 @@ export async function analyzeCropImage(fileOrBase64, language = 'en') {
   }
 }
 
+export async function localizePrediction(conditionKey, confidence, severity, language = 'en') {
+  try {
+    const res = await fetch(
+      `${API_BASE_URL}/predict/localize?condition_key=${encodeURIComponent(conditionKey)}&confidence=${encodeURIComponent(confidence ?? 90)}&severity=${encodeURIComponent(severity || 'Mild')}&language=${encodeURIComponent(language)}`
+    );
+    if (!res.ok) throw new Error('Localize API error');
+    return await res.json();
+  } catch (err) {
+    return null;
+  }
+}
+
 export async function sendChatMessage(message, language = 'en', context = {}) {
   try {
     const res = await fetch(`${API_BASE_URL}/chat`, {
