@@ -1,0 +1,47 @@
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+
+# Python Caches & Virtualenvs
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+.env/
+
+# SQLite Database
+*.db
+*.sqlite
+*.sqlite3
+agrimitra.db
+backend/agrimitra.db
+
+# Node.js / Frontend dependencies & build outputs
+node_modules/
+frontend/node_modules/
+frontend/dist/
+dist/
+.vite/
+.npm/
+
+# Mobile / Android Build Outputs & Gradle Caches
+frontend/android/.gradle/
+frontend/android/build/
+frontend/android/app/build/
+android/.gradle/
+android/build/
+android/app/build/
+*.apk
+*.aab
+*.keystore
+!debug.keystore
+
+# IDE / OS junk
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
