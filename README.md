@@ -1,181 +1,82 @@
-# AgriMitra — AI-Powered Smart Farming Assistant (AI Crop Doctor)
+# AgriMitra AI
 
-**AgriMitra** is a complete, Android-first, AI-powered smart farming application designed to empower farmers with real-time crop disease diagnosis, localized 3-day weather insights with rule-based agricultural guidance, a multilingual farming AI chatbot, and a continuous 3-stage visual onboarding experience.
+AgriMitra is a crop health and farming assistant app built for banana farmers. Farmers can take a photo of a banana leaf to check for diseases, listen to the diagnosis and treatment steps in their own language, check local weather with rain alerts, and ask farming questions by voice or text.
 
----
+## What it does
 
-## 🌟 Key Features
+- **Banana leaf disease detection**: Uses a pretrained DenseNet121 image classification model (`models/banana_disease_densenet121.keras`) to identify Black Sigatoka, Yellow Sigatoka, Bract Mosaic Virus, Moko Disease, Panama Wilt, Insect Pest damage, and healthy leaves. It also estimates severity (mild, moderate, or severe) and explains symptoms, causes, spread, precautions, and treatment.
+- **Voice support in 7 languages**: Supports English, Hindi, Tamil, Telugu, Malayalam, Kannada, and Marathi. Diagnosis results, weather updates (Yesterday, Today, Tomorrow), and assistant replies are read aloud in the chosen language, and farmers can also speak their questions in chat.
+- **Live weather and field advice**: Pulls 3-day weather data from Open-Meteo (with city/district geocoding and GPS support) and gives simple field advice based on temperature, rain probability, humidity, and wind speed.
+- **Farming assistant chat**: Answers questions about irrigation, fertilizers, and scanned leaf diseases using Gemini/OpenRouter when API keys are set, with a local multilingual knowledge base (`knowledge_base/banana_farming.json`) as fallback.
+- **Web and Android app**: Built with React, Vite, Tailwind CSS, FastAPI, and Capacitor for Android.
 
-1. **Banana Leaf Disease Detection (AI / Computer Vision)**
-   - Powered by **MobileNetV2 Transfer Learning** (TensorFlow/Keras).
-   - Classifies 5 banana conditions:
-     - *Sigatoka Leaf Spot (Black / Yellow Sigatoka)*
-     - *Cordana Leaf Spot*
-     - *Pestalotiopsis Leaf Spot*
-     - *Panama Wilt (Fusarium Wilt)*
-     - *Healthy Banana Leaf*
-   - Returns confidence %, disease severity (*Mild / Moderate / Severe*), and low-confidence warnings (<70%).
-   - Displays comprehensive localized breakdown: *What is this?, How did it happen?, Symptoms, How does it spread?, Precaution, What can I do?*.
+## Tech stack
 
-2. **Multilingual Interface & i18n Architecture**
-   - Supports **7 Indian languages**: English, Hindi (हिंदी), Tamil (தமிழ்), Telugu (తెలుగు), Malayalam (മലയാളം), Kannada (ಕನ್ನಡ), Marathi (मराठी).
-   - Entire UI, weather cards, disease reports, chatbot responses, loading messages, and error states dynamically adjust to the selected language.
+- **Frontend**: React, Vite, Tailwind CSS, Capacitor (`@capacitor/camera`, `@capacitor/geolocation`), Web Speech API
+- **Backend**: Python, FastAPI, Uvicorn, SQLAlchemy (SQLite / PostgreSQL)
+- **ML**: TensorFlow / Keras (DenseNet121), OpenCV, NumPy, Pillow
+- **Weather**: Open-Meteo Forecast and Geocoding APIs
 
-3. **Localized Weather & Farming Rule Engine**
-   - 3-Day Forecast: **TODAY, YESTERDAY, TOMORROW**.
-   - Displays temperature, rain probability, humidity, wind speed, UV index, and day-over-day temperature comparison.
-   - **Agricultural Rule Engine**: Converts weather data into actionable farming advice (e.g. postponing irrigation if rain is likely tomorrow, monitoring disease risk if humidity >78%, propping fruit bunches if winds >22 km/h).
+## Folder structure
 
-4. **Farming AI Chatbot & Grounded RAG**
-   - Powered by **Google Gemini API** / Grounded Agricultural RAG Engine.
-   - Automatic disease context injection: If a leaf scan is performed, disease context is automatically passed into the chat session.
-   - Automatically responds in the farmer's selected language.
-
-5. **3-Stage Continuous Story Onboarding**
-   - **Stage 1 — Aerial Farmland**: Top-down aerial visual with green crop fields, irrigation activity, and farmer in field.
-   - **Stage 2 — Tractor Journey**: Stylized farmer on a moving tractor with a 3-stage progress bar and language selection grid.
-   - **Stage 3 — Smart Home Dashboard**: Transitions into the main farming dashboard.
-
-6. **Android-First Target via Capacitor**
-   - Built for low-end and high-end Android smartphones.
-   - Integrated with `@capacitor/camera` and `@capacitor/geolocation` for native device camera & GPS access with browser fallbacks.
-
----
-
-## 🏗️ Technology Stack
-
-- **Frontend**: React.js (Vite), HTML5, CSS3, Tailwind CSS, Lucide React Icons.
-- **Mobile**: Capacitor, Android Studio, Native Android Platform (`/android`).
-- **Backend**: Python 3.10+, FastAPI, REST APIs, Uvicorn.
-- **AI / Computer Vision**: TensorFlow 2.x, Keras, MobileNetV2, OpenCV, NumPy, Scikit-learn, PIL.
-- **Generative AI & RAG**: Google Gemini API, Grounded Agricultural Knowledge Base (`knowledge_base/banana_farming.json`).
-- **Database**: SQLite (Zero-config default) with PostgreSQL auto-migration support via SQLAlchemy.
-
----
-
-## 📁 Project Directory Structure
-
-```
+```text
 AgriMitra AI/
-├── frontend/                     # React + Vite + Capacitor Frontend
-│   ├── src/
-│   │   ├── components/          # WeatherCard, CropScanCard, ChatDrawer
-│   │   ├── screens/             # OnboardingScreen, HomeScreen, DiseaseResultScreen
-│   │   ├── i18n/                # translations.js, LanguageContext.jsx
-│   │   ├── services/            # api.js
-│   │   ├── App.jsx
-│   │   └── main.jsx
-│   ├── capacitor.config.json    # Capacitor Mobile Configuration
-│   └── package.json
-│
-├── backend/                      # FastAPI Backend Engine
-│   ├── main.py                  # FastAPI Application Entrypoint
-│   ├── config.py                # Environment Configuration
-│   ├── routes/                  # prediction.py, chat.py, weather.py, master.py
-│   ├── services/                # prediction_service.py, llm_service.py, weather_service.py, rag_service.py
-│   ├── database/                # db.py, models.py
-│   └── test_endpoints.py        # Automated Endpoint Test Suite
-│
-├── ml/                           # Machine Learning Pipeline
-│   ├── generate_dataset.py      # Banana Leaf Synthetic & Augmentation Generator
-│   ├── train.py                 # MobileNetV2 Transfer Learning Script
-│   ├── evaluate.py              # Precision, Recall, F1 & Confusion Matrix Evaluator
-│   └── predict.py               # Vision Preprocessing & Inference Engine
-│
-├── android/                      # Native Android Studio Project
-│   └── app/src/main/
-│       ├── AndroidManifest.xml  # Camera & Geolocation Permissions
-│       └── java/com/agrimitra/ai/MainActivity.java
-│
-├── knowledge_base/               # Agricultural RAG Documents
-│   └── banana_farming.json
-│
-├── models/                       # Exported Trained Models
-│   └── banana_disease_mobilenetv2.h5
-│
-├── requirements.txt              # Root Python Dependencies
-├── .env.example                  # Environment Variables Template
-└── README.md                     # Documentation
+├── backend/            FastAPI routes, services, database models, and config
+├── frontend/           React web app and Capacitor Android project
+├── ml/                 Model inference and training scripts
+├── models/             Pretrained DenseNet121 model and class names
+├── knowledge_base/     Multilingual banana disease and care data
+├── requirements.txt    Python dependencies
+└── Procfile            Start command for Render deployment
 ```
 
----
+## Running locally
 
-## 🚀 Quick Setup & Execution Guide
-
-### 1. Backend Setup & Run
+### 1. Install Python dependencies
 
 ```bash
-# Install Python dependencies
 pip install -r requirements.txt
-
-# Run ML Dataset Generator & Model Training (Optional, pre-configured inference active)
-python ml/train.py
-
-# Run FastAPI Server
-cd backend
-uvicorn main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
-The FastAPI backend interactive Swagger documentation will be live at `http://localhost:8000/docs`.
-
-### 2. Frontend Setup & Run
+### 2. Build the frontend
 
 ```bash
 cd frontend
-
-# Install Node dependencies
 npm install
-
-# Start React Vite development server
-npm run dev
+npm run build
+cd ..
 ```
 
-The web application will open at `http://localhost:3000`.
+### 3. Start the server
 
----
+```bash
+cd backend
+uvicorn main:app --host 0.0.0.0 --port 8080
+```
 
-## 📱 Android Studio Build & APK Generation
+Open `http://localhost:8080` in your browser. For API docs, visit `http://localhost:8080/docs`.
 
-1. Build the React web distribution bundle:
-   ```bash
-   cd frontend
-   npm run build
-   ```
+## Environment variables
 
-2. Synchronize web assets into the Android native project:
-   ```bash
-   npx cap sync android
-   ```
+Create a `.env` file (or add these in your Render dashboard) if you want external LLM responses:
 
-3. Open the native Android project in **Android Studio**:
-   ```bash
-   npx cap open android
-   ```
-   Or open the folder `c:/Users/shrut/OneDrive/Desktop/AgriMitra AI/android` directly in Android Studio.
+```env
+GEMINI_API_KEY=your_gemini_api_key
+OPENROUTER_API_KEY=your_openrouter_api_key
+OPENROUTER_MODEL=google/gemini-flash-1.5
+DATABASE_URL=sqlite:///./agrimitra.db
+```
 
-4. In Android Studio:
-   - Connect an Android device or launch an Android Virtual Device (Emulator).
-   - Press **Run 'app'** to test.
-   - Select **Build -> Build APK(s)** to generate the standalone Android `.apk` file.
+Without external API keys, crop disease detection, live weather, voice output, and the local multilingual knowledge base still work.
 
----
+## Building the Android APK
 
-## 🧠 Technical Explanation & Architecture Answers
+```bash
+cd frontend
+npm run build
+npx cap sync android
+cd android
+./gradlew assembleDebug
+```
 
-1. **How Image Detection Works**:
-   - The leaf photo is preprocessed to $224 \times 224$ RGB normalized tensors.
-   - MobileNetV2 uses depthwise separable convolutions to extract spatial lesion characteristics and classify diseases with high inference speed (<80ms).
-
-2. **Why MobileNetV2 was Selected**:
-   - MobileNetV2 has an extremely lightweight footprint (~14 MB), making it ideal for edge deployment on low-end smartphones with minimal RAM and battery consumption.
-
-3. **How Weather Data is Converted into Farming Insights**:
-   - AgriMitra queries Open-Meteo for temperature, humidity, rain probability, and wind speed across a 3-day window.
-   - Verified agricultural rules evaluate threshold conditions (e.g. humidity >78% triggers fungal risk alerts; rain probability >55% advises postponing irrigation).
-
-4. **How Multilingual UI and Chatbot Work**:
-   - Centralized i18n dictionary maps UI strings across 7 Indian languages.
-   - For chatbot prompts, the selected language code is injected into the LLM system prompt instructing Gemini/RAG to generate the entire response in the targeted language.
-
-5. **Future Marketplace Scalability**:
-   - The project architecture decouples disease detection and chatbot engines into modular FastAPI blueprints, allowing a future `store/` route and database schema (`products`, `orders`) to be added without altering core agricultural features.
+The APK will be generated at `frontend/android/app/build/outputs/apk/debug/app-debug.apk`.
