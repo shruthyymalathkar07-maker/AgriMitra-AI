@@ -74,6 +74,16 @@ export async function localizePrediction(conditionKey, confidence, severity, lan
   }
 }
 
+const OFFLINE_CHAT_FALLBACK = {
+  en: 'I am here to assist you with banana crop care, watering schedules, and disease management. Please check your internet connection for full live AI responses.',
+  hi: 'मैं केले की फसल की देखभाल, सिंचाई और रोग प्रबंधन में आपकी सहायता के लिए यहाँ हूँ। पूरी लाइव जानकारी के लिए कृपया अपना इंटरनेट कनेक्शन जांचें।',
+  ta: 'வாழைப் பயிர் பராமரிப்பு, நீர்ப்பாசனம் மற்றும் நோய் மேலாண்மையில் உங்களுக்கு உதவ நான் தயாராக உள்ளேன். முழுமையான நேரடி பதிலுக்கு உங்கள் இணைய இணைப்பைச் சரிபார்க்கவும்.',
+  te: 'అరటి పంట సంరక్షణ, నీటిపారుదల మరియు తెగుళ్ల నిర్వహణలో మీకు సహాయం చేయడానికి నేను ఇక్కడ ఉన్నాను. పూర్తి ప్రత్యక్ష సమాధానాల కోసం దయచేసి మీ ఇంటర్నెట్ కనెక్షన్‌ను తనిఖీ చేయండి.',
+  ml: 'വാഴക്കൃഷി, നനയ്ക്കൽ, രോഗനിയന്ത്രണം എന്നിവയിൽ നിങ്ങളെ സഹായിക്കാൻ ഞാൻ ഇവിടെയുണ്ട്. പൂർണ്ണമായ തത്സമയ മറുപടികൾക്കായി ദയവായി ഇന്റർനെറ്റ് കണക്ഷൻ പരിശോധിക്കുക.',
+  kn: 'ಬಾಳೆ ಬೆಳೆ ಆರೈಕೆ, ನೀರಾವರಿ ಮತ್ತು ರೋಗ ನಿರ್ವಹಣೆಯಲ್ಲಿ ನಿಮಗೆ ಸಹಾಯ ಮಾಡಲು ನಾನು ಇಲ್ಲಿದ್ದೇನೆ. ಸಂಪೂರ್ಣ ನೇರ ಉತ್ತರಗಳಿಗಾಗಿ ದಯವಿಟ್ಟು ನಿಮ್ಮ ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ.',
+  mr: 'केळी पिकाची काळजी, पाणी व्यवस्थापन आणि रोग नियंत्रणासाठी मी मदतीस तयार आहे. पूर्ण थेट उत्तरांसाठी कृपया तुमचे इंटरनेट कनेक्शन तपासा.',
+};
+
 export async function sendChatMessage(message, language = 'en', context = {}) {
   try {
     const res = await fetch(`${API_BASE_URL}/chat`, {
@@ -95,7 +105,7 @@ export async function sendChatMessage(message, language = 'en', context = {}) {
   } catch (err) {
     console.error('Chat error:', err);
     return {
-      response: 'I am here to assist you with banana crop care, watering schedules, and disease management. Please check your internet connection for full live AI responses.',
+      response: OFFLINE_CHAT_FALLBACK[language] || OFFLINE_CHAT_FALLBACK.en,
       language
     };
   }

@@ -8,8 +8,12 @@ const LANG_LOCALE = {
   mr: 'mr-IN',
 };
 
+export function hasNativeAndroidTTS() {
+  return typeof window !== 'undefined' && window.AndroidTTS && typeof window.AndroidTTS.speak === 'function';
+}
+
 export function isSpeechSupported() {
-  return typeof window !== 'undefined' && 'speechSynthesis' in window;
+  return hasNativeAndroidTTS() || (typeof window !== 'undefined' && 'speechSynthesis' in window);
 }
 
 export function isRecognitionSupported() {
@@ -17,7 +21,12 @@ export function isRecognitionSupported() {
 }
 
 export function stopSpeaking() {
-  if (isSpeechSupported()) {
+  if (hasNativeAndroidTTS()) {
+    try {
+      window.AndroidTTS.stop();
+    } catch (e) {}
+  }
+  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
     try {
       window.speechSynthesis.cancel();
     } catch (e) {}
@@ -25,16 +34,34 @@ export function stopSpeaking() {
 }
 
 export function speakText(text, language = 'en', onStart = null, onEnd = null) {
-  if (!isSpeechSupported() || !text || !text.trim()) {
+  if (!text || !text.trim()) {
+    if (onEnd) onEnd();
+    return false;
+  }
+
+  const cleanText = text.replace(/[*#_`~]/g, ' ').replace(/\s+/g, ' ').trim();
+  const targetLocale = LANG_LOCALE[language] || 'en-IN';
+
+  // 1. Prefer Native Android TextToSpeech inside Capacitor APK
+  if (hasNativeAndroidTTS()) {
+    try {
+      if (onStart) onStart();
+      window.AndroidTTS.speak(cleanText, targetLocale);
+      return true;
+    } catch (e) {
+      console.warn('AndroidTTS notice:', e);
+    }
+  }
+
+  // 2. Browser Web Speech API fallback
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
     if (onEnd) onEnd();
     return false;
   }
 
   try {
     window.speechSynthesis.cancel();
-    const cleanText = text.replace(/[*#_`~]/g, ' ').replace(/\s+/g, ' ').trim();
     const utterance = new SpeechSynthesisUtterance(cleanText);
-    const targetLocale = LANG_LOCALE[language] || 'en-IN';
     const langPrefix = targetLocale.split('-')[0];
 
     utterance.lang = targetLocale;
