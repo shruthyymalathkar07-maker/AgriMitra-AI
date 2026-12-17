@@ -94,7 +94,8 @@ export const TRANSLATIONS = {
     generating_response: "Preparing answer...",
     scan_loaded_intro: "I have checked your leaf scan. Ask me anything about treatment, prevention, watering, or care.",
     weather_rain_yes: "Rain is expected.",
-    weather_rain_no: "No rain is expected."
+    weather_rain_no: "No rain is expected.",
+    district_placeholder: "Enter district or city name..."
   },
   hi: {
     app_name: "एग्रीमित्र",
@@ -191,7 +192,8 @@ export const TRANSLATIONS = {
     generating_response: "उत्तर तैयार हो रहा है...",
     scan_loaded_intro: "मैंने आपकी पत्ती की जांच देख ली है। उपचार, बचाव, सिंचाई या देखभाल के बारे में कुछ भी पूछें।",
     weather_rain_yes: "बारिश की संभावना है।",
-    weather_rain_no: "बारिश की संभावना नहीं है।"
+    weather_rain_no: "बारिश की संभावना नहीं है।",
+    district_placeholder: "जिला या शहर का नाम लिखें..."
   },
   ta: {
     app_name: "அக்ரிமித்ரா",
@@ -288,7 +290,8 @@ export const TRANSLATIONS = {
     generating_response: "பதில் தயாராகிறது...",
     scan_loaded_intro: "உங்கள் இலை பரிசோதனை விபரம் உள்ளது. சிகிச்சை, தடுப்பு, நீர்ப்பாசனம் அல்லது பராமரிப்பு குறித்து கேளுங்கள்.",
     weather_rain_yes: "மழை பெய்ய வாய்ப்பு உள்ளது.",
-    weather_rain_no: "மழை பெய்ய வாய்ப்பு இல்லை."
+    weather_rain_no: "மழை பெய்ய வாய்ப்பு இல்லை.",
+    district_placeholder: "மாவட்டம் அல்லது நகரத்தின் பெயரை உள்ளிடவும்..."
   },
   te: {
     app_name: "అగ్రిమిత్ర",
@@ -384,7 +387,9 @@ export const TRANSLATIONS = {
     generating_response: "సమాధానం సిద్ధమవుతోంది...",
     scan_loaded_intro: "మీ ఆకు స్కాన్ వివరాలు ఉన్నాయి. చికిత్స, నివారణ, నీరు లేదా సంరక్షణ గురించి అడగండి.",
     weather_rain_yes: "వర్షం పడే అవకాశం ఉంది.",
-    weather_rain_no: "వర్షం పడే అవకాశం లేదు."
+    weather_rain_no: "వర్షం పడే అవకాశం లేదు.",
+    location_display: "చెన్నై, తమిళనాడు",
+    district_placeholder: "జిల్లా లేదా నగరం పేరు నమోదు చేయండి..."
   },
   ml: {
     app_name: "അഗ്രിമിത്ര",
@@ -480,7 +485,9 @@ export const TRANSLATIONS = {
     generating_response: "മറുപടി തയ്യാറാക്കുന്നു...",
     scan_loaded_intro: "നിങ്ങളുടെ ഇല പരിശോധനാ ഫലം ലഭ്യമാണ്. ചികിത്സ, പ്രതിരോധം, നനയ്ക്കൽ എന്നിവയെക്കുറിച്ച് ചോദിക്കാം.",
     weather_rain_yes: "മഴയ്ക്ക് സാധ്യതയുണ്ട്.",
-    weather_rain_no: "മഴയ്ക്ക് സാധ്യതയില്ല."
+    weather_rain_no: "മഴയ്ക്ക് സാധ്യതയില്ല.",
+    location_display: "ചെന്നൈ, തമിഴ്നാട്",
+    district_placeholder: "ജില്ല അല്ലെങ്കിൽ നഗരത്തിന്റെ പേര് നൽകുക..."
   },
   kn: {
     app_name: "ಅಗ್ರಿಮಿತ್ರ",
@@ -576,7 +583,9 @@ export const TRANSLATIONS = {
     generating_response: "ಉತ್ತರ ಸಿದ್ಧವಾಗುತ್ತಿದೆ...",
     scan_loaded_intro: "ನಿಮ್ಮ ಎಲೆಯ ಪರೀಕ್ಷೆಯ ವಿವರ ಲಭ್ಯವಿದೆ. ಚಿಕಿತ್ಸೆ, ತಡೆಗಟ್ಟುವಿಕೆ ಅಥವಾ ನೀರಾವರಿ ಬಗ್ಗೆ ಕೇಳಿ.",
     weather_rain_yes: "ಮಳೆಯಾಗುವ ಸಾಧ್ಯತೆಯಿದೆ.",
-    weather_rain_no: "ಮಳೆಯಾಗುವ ಸಾಧ್ಯತೆಯಿಲ್ಲ."
+    weather_rain_no: "ಮಳೆಯಾಗುವ ಸಾಧ್ಯತೆಯಿಲ್ಲ.",
+    location_display: "ಚೆನ್ನೈ, ತಮಿಳುನಾಡು",
+    district_placeholder: "ಜಿಲ್ಲೆ ಅಥವಾ ನಗರದ ಹೆಸರನ್ನು ನಮೂದಿಸಿ..."
   },
   mr: {
     app_name: "ॲग्रीमित्र",
@@ -672,6 +681,8 @@ export const TRANSLATIONS = {
     generating_response: "उत्तर तयार होत आहे...",
     scan_loaded_intro: "तुमच्या पानाची तपासणी झाली आहे. उपचार, प्रतिबंध किंवा पाण्याबद्दल विचारा.",
     weather_rain_yes: "पाऊस पडण्याची शक्यता आहे.",
-    weather_rain_no: "पाऊस पडण्याची शक्यता नाही."
+    weather_rain_no: "पाऊस पडण्याची शक्यता नाही.",
+    location_display: "चेन्नई, तमिळनाडू",
+    district_placeholder: "जिल्हा किंवा शहराचे नाव टाका..."
   }
 };

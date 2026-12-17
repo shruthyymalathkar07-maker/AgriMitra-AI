@@ -323,7 +323,7 @@ export default function HomeScreen({ onSelectScanResult, onOpenChat }) {
                   type="text"
                   value={manualDistrict}
                   onChange={(e) => setManualDistrict(e.target.value)}
-                  placeholder="Enter district or city name..."
+                  placeholder={t('district_placeholder')}
                   className="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm font-medium outline-none focus:border-emerald-600"
                 />
               </div>

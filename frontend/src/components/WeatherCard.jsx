@@ -51,7 +51,9 @@ export default function WeatherCard({ weatherData }) {
           </div>
           <div className="min-w-0">
             <h3 className="font-extrabold text-slate-900 text-xs sm:text-sm leading-tight truncate">{t('weather_title')}</h3>
-            <p className="text-[10px] text-slate-500 font-medium truncate">{weatherData.location}</p>
+            <p className="text-[10px] text-slate-500 font-medium truncate">
+              {weatherData.location === 'Chennai, Tamil Nadu' ? t('location_display') : weatherData.location}
+            </p>
           </div>
         </div>
         <button

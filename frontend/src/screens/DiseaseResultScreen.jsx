@@ -6,7 +6,13 @@ import { localizePrediction } from '../services/api';
 
 export default function DiseaseResultScreen({ resultData, imagePreview, onBack, onOpenChatWithContext }) {
   const { language, t } = useLanguage();
-  const [openSection, setOpenSection] = useState('what_is_this');
+  const [openSections, setOpenSections] = useState({
+    what_is_this: true,
+    how_did_it_happen: true,
+    symptoms: true,
+    how_does_it_spread: true,
+    precaution: true,
+  });
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [displayData, setDisplayData] = useState(resultData);
 
@@ -91,7 +97,7 @@ export default function DiseaseResultScreen({ resultData, imagePreview, onBack, 
   if (!activeData) return null;
 
   const toggleSection = (sectionKey) => {
-    setOpenSection(openSection === sectionKey ? null : sectionKey);
+    setOpenSections((prev) => ({ ...prev, [sectionKey]: !prev[sectionKey] }));
   };
 
   return (
@@ -202,11 +208,11 @@ export default function DiseaseResultScreen({ resultData, imagePreview, onBack, 
                     <HelpCircle className="w-5 h-5 text-agri-600" />
                     <span>{t('what_is_this')}</span>
                   </div>
-                  {openSection === 'what_is_this' ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
+                  {openSections.what_is_this ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
                 </button>
-                {openSection === 'what_is_this' && (
+                {openSections.what_is_this && (
                   <div className="px-4 pb-4 text-sm text-slate-600 leading-relaxed border-t border-slate-50 pt-3">
-                    {details.what_is_this || "Information available."}
+                    {details.what_is_this}
                   </div>
                 )}
               </div>
@@ -221,9 +227,9 @@ export default function DiseaseResultScreen({ resultData, imagePreview, onBack, 
                     <Activity className="w-5 h-5 text-amber-500" />
                     <span>{t('how_did_it_happen')}</span>
                   </div>
-                  {openSection === 'how_did_it_happen' ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
+                  {openSections.how_did_it_happen ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
                 </button>
-                {openSection === 'how_did_it_happen' && (
+                {openSections.how_did_it_happen && (
                   <div className="px-4 pb-4 text-sm text-slate-600 leading-relaxed border-t border-slate-50 pt-3">
                     {details.how_did_it_happen}
                   </div>
@@ -240,9 +246,9 @@ export default function DiseaseResultScreen({ resultData, imagePreview, onBack, 
                     <Stethoscope className="w-5 h-5 text-blue-500" />
                     <span>{t('symptoms')}</span>
                   </div>
-                  {openSection === 'symptoms' ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
+                  {openSections.symptoms ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
                 </button>
-                {openSection === 'symptoms' && (
+                {openSections.symptoms && (
                   <div className="px-4 pb-4 text-sm text-slate-600 leading-relaxed border-t border-slate-50 pt-3">
                     {details.symptoms}
                   </div>
@@ -259,9 +265,9 @@ export default function DiseaseResultScreen({ resultData, imagePreview, onBack, 
                     <AlertTriangle className="w-5 h-5 text-orange-500" />
                     <span>{t('how_does_it_spread')}</span>
                   </div>
-                  {openSection === 'how_does_it_spread' ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
+                  {openSections.how_does_it_spread ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
                 </button>
-                {openSection === 'how_does_it_spread' && (
+                {openSections.how_does_it_spread && (
                   <div className="px-4 pb-4 text-sm text-slate-600 leading-relaxed border-t border-slate-50 pt-3">
                     {details.how_does_it_spread}
                   </div>
@@ -278,9 +284,9 @@ export default function DiseaseResultScreen({ resultData, imagePreview, onBack, 
                     <ShieldCheck className="w-5 h-5 text-emerald-600" />
                     <span>{t('precaution')}</span>
                   </div>
-                  {openSection === 'precaution' ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
+                  {openSections.precaution ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
                 </button>
-                {openSection === 'precaution' && (
+                {openSections.precaution && (
                   <div className="px-4 pb-4 text-sm text-slate-600 leading-relaxed border-t border-slate-50 pt-3">
                     {details.precaution}
                   </div>
